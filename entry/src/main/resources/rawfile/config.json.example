@@ -1,0 +1,4 @@
+{
+  "apiKey": "sk-real-secret-key-here",
+  "apiUrl": "https://api.deepseek.com/v1/chat/completions"
+}
