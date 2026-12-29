@@ -53,20 +53,20 @@ struct Index {
 
         // 这里我们需要把 uri 转成 PixelMap 显示出来
         try {
-          // 1. 打开文件 (需要 fileIo)
-          let file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
-          // 2. 创建 ImageSource
-          let imageSource = image.createImageSource(file.fd);
-          // 3. 解码为 PixelMap
-          let pixelMap = await imageSource.createPixelMap();
-
-          // 4. 生成卡片
-          let newCard = new WordCard(pixelMap, 'image');
-          this.dataSource.addDataToHead(newCard);
-          this.fetchOcrAndAiResult(newCard);
-
-          // 关闭文件句柄
-          fileIo.closeSync(file);
+          const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
+          try {
+            const imageSource: image.ImageSource = image.createImageSource(file.fd);
+            try {
+              const pixelMap: image.PixelMap = await imageSource.createPixelMap();
+              const newCard: WordCard = new WordCard(pixelMap, 'image');
+              this.dataSource.addDataToHead(newCard);
+              this.fetchOcrAndAiResult(newCard);
+            } finally {
+              await imageSource.release();
+            }
+          } finally {
+            await fileIo.close(file);
+          }
         } catch (e) {
           console.error("读取拖拽文件失败: " + JSON.stringify(e));
         }

@@ -13,7 +13,7 @@ export class AiService {
     const apiKey = ConfigManager.getApiKey();
     const url = ConfigManager.getApiUrl();
 
-    let req = http.createHttp();
+    const req: http.HttpRequest = http.createHttp();
     try {
       let response = await req.request(url, {
         method: http.RequestMethod.POST,
@@ -33,6 +33,8 @@ export class AiService {
       return JSON.parse(response.result as string).choices[0].message.content;
     } catch(e) {
       return "网络请求失败: " + JSON.stringify(e);
+    } finally {
+      req.destroy();
     }
 
     // --- 演示/Mock 模式 (无需 Key 即可运行) ---
